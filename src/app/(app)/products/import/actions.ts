@@ -99,12 +99,18 @@ async function importWorkbook(buf: Buffer): Promise<SheetResult> {
     const glance = table(byName("At-a-glance"));
     const specs = table(byName("Specifications"));
 
-    // ProductName in these sheets is the product's Name, or its Model when Name is empty.
-    const forProduct = (keys: string[]) => (row: (k: string) => unknown) => keys.includes(cell(row("productname")).toLowerCase());
-    const glanceOf = (keys: string[]) => glance!.filter(forProduct(keys)).map((r) => cell(r("bullets"))).filter(Boolean);
-    const specsOf = (keys: string[]) => {
+    // Rows match a product by Brand + Model. Older sheets only have ProductName: the product's Name, or its Model when Name is empty.
+    const forProduct = (w: { name: string; brand: string; model: string }) => (row: (k: string) => unknown) => {
+      const b = cell(row("brand")).toLowerCase();
+      const m = cell(row("model")).toLowerCase();
+      if (b && m) return b === w.brand.toLowerCase() && m === w.model.toLowerCase();
+      const pn = cell(row("productname") ?? row("name")).toLowerCase();
+      return !!pn && [w.name, w.model].filter(Boolean).map((v) => v.toLowerCase()).includes(pn);
+    };
+    const glanceOf = (w: { name: string; brand: string; model: string }) => glance!.filter(forProduct(w)).map((r) => cell(r("bullets"))).filter(Boolean);
+    const specsOf = (w: { name: string; brand: string; model: string }) => {
       const tabs: SpecTab[] = [];
-      for (const r of specs!.filter(forProduct(keys))) {
+      for (const r of specs!.filter(forProduct(w))) {
         const label = cell(r("label"));
         const value = cell(r("value"));
         if (!label || !value) continue;
@@ -169,9 +175,8 @@ async function importWorkbook(buf: Buffer): Promise<SheetResult> {
         ...(w.unit && { unit: /^pcs?$/i.test(w.unit) ? "ชิ้น" : w.unit }),
       };
       // No rows for this product in those sheets means "keep what it has", so a partial file cannot wipe them.
-      const keys = [w.name, model].filter(Boolean).map(lc);
-      const bullets = glance ? glanceOf(keys) : [];
-      const tabs = specs ? specsOf(keys) : [];
+      const bullets = glance ? glanceOf(w) : [];
+      const tabs = specs ? specsOf(w) : [];
       if (bullets.length) fields.at_a_glance = bullets;
       if (tabs.length) fields.specifications = tabs;
       // An empty Website cell means "show it"; only an explicit no hides it.
