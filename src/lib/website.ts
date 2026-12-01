@@ -141,3 +141,26 @@ export async function syncQuietly(supabase: Supabase, productId: string) {
     console.error("website sync failed", productId, e);
   }
 }
+
+// At-a-glance and specifications as they are on the website, by Sanity document id. Used to fill the export for
+// products whose text was only ever entered in Sanity. Returns an empty map if the website cannot be reached.
+export async function fetchWebsiteContent(): Promise<Map<string, { atAGlance: string[]; specifications: SpecTab[] }>> {
+  const out = new Map<string, { atAGlance: string[]; specifications: SpecTab[] }>();
+  try {
+    const query = `*[_type == "product" && !(_id in path("drafts.**")) && (defined(atAGlance) || defined(specifications))]{_id, atAGlance, "specifications": specifications[]{tabName, "rows": rows[]{label, value}}}`;
+    const res = await fetch(`${BASE}/data/query/${DATASET}?query=${encodeURIComponent(query)}`, { cache: "no-store" });
+    if (!res.ok) return out;
+    const { result } = (await res.json()) as { result: { _id: string; atAGlance?: string[]; specifications?: { tabName?: string; rows?: { label?: string; value?: string }[] }[] }[] };
+    for (const d of result ?? [])
+      out.set(d._id, {
+        atAGlance: (d.atAGlance ?? []).filter(Boolean),
+        specifications: (d.specifications ?? []).map((t) => ({
+          tabName: t.tabName ?? "",
+          rows: (t.rows ?? []).filter((r) => r.label && r.value).map((r) => ({ label: r.label!, value: r.value! })),
+        })),
+      });
+  } catch (e) {
+    console.error("website content fetch failed", e);
+  }
+  return out;
+}
