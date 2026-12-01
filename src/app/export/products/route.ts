@@ -3,7 +3,7 @@ import { fetchAll } from "@/lib/fetchAll";
 import { xlsxResponse } from "@/lib/excel";
 import { fileBase, productsXlsx } from "@/lib/productSheet";
 import { unitLabel } from "@/lib/unit";
-import { fileNameOf, type SpecTab } from "@/lib/website";
+import { fetchWebsiteContent, fileNameOf, type SpecTab } from "@/lib/website";
 
 // Same layout as the import template, so the file can be edited and imported back.
 export async function GET(req: Request) {
@@ -14,7 +14,7 @@ export async function GET(req: Request) {
   const products = await fetchAll((from, to) =>
     supabase
       .from("products")
-      .select("id, brand, model, name, category, sub_category, description, short_description, image_path, website_datasheet_id, unit, on_website, at_a_glance, specifications")
+      .select("id, brand, model, name, category, sub_category, description, short_description, image_path, website_datasheet_id, unit, on_website, at_a_glance, specifications, sanity_id")
       .eq("active", true).order("brand").order("model").range(from, to),
   );
   const stock = await fetchAll((from, to) => supabase.from("product_stock").select("id, stock").eq("active", true).order("id").range(from, to));
@@ -26,6 +26,8 @@ export async function GET(req: Request) {
     data?.forEach((f) => sheets.set(f.id, f.file_name));
   }
 
+  // Text that only exists on the website is copied in; what the back office has itself always wins.
+  const site = await fetchWebsiteContent();
   const rows = products
     .filter((p) => !low || (qty.get(p.id) ?? 0) < 5)
     .map((p) => {
@@ -33,6 +35,8 @@ export async function GET(req: Request) {
       const base = p.brand && p.model ? fileBase(p.brand, p.model) : null;
       const current = p.image_path ? fileNameOf(p.image_path) : null;
       const ext = current?.match(/\.(png|jpe?g|webp)$/i)?.[1].toLowerCase() ?? "png";
+      const web = p.sanity_id ? site.get(p.sanity_id) : undefined;
+      const specs = (p.specifications as SpecTab[] | null) ?? [];
       return {
         brand: p.brand,
         model: p.model,
@@ -46,8 +50,8 @@ export async function GET(req: Request) {
         quantity: qty.get(p.id) ?? 0,
         unit: unitLabel(p.unit),
         website: p.on_website,
-        atAGlance: p.at_a_glance,
-        specifications: p.specifications as SpecTab[] | null,
+        atAGlance: p.at_a_glance?.length ? p.at_a_glance : web?.atAGlance ?? null,
+        specifications: specs.length ? specs : web?.specifications ?? null,
       };
     });
   return xlsxResponse(await productsXlsx(rows), low ? "low-stock" : "products");
