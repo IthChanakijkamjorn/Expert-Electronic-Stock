@@ -107,17 +107,24 @@ async function importWorkbook(buf: Buffer): Promise<SheetResult> {
       const pn = cell(row("productname") ?? row("name")).toLowerCase();
       return !!pn && [w.name, w.model].filter(Boolean).map((v) => v.toLowerCase()).includes(pn);
     };
-    const glanceOf = (w: { name: string; brand: string; model: string }) => glance!.filter(forProduct(w)).map((r) => cell(r("bullets"))).filter(Boolean);
+    const lines = (v: unknown) => cell(v).split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+    // Bullets: one per line of the cell (older files have one bullet per row, which works the same).
+    const glanceOf = (w: { name: string; brand: string; model: string }) => glance!.filter(forProduct(w)).flatMap((r) => lines(r("bullets")));
+    // Specs: "Tab | Label | Value" per line (older files have tabName / Label / Value columns, one spec per row).
     const specsOf = (w: { name: string; brand: string; model: string }) => {
       const tabs: SpecTab[] = [];
-      for (const r of specs!.filter(forProduct(w))) {
-        const label = cell(r("label"));
-        const value = cell(r("value"));
-        if (!label || !value) continue;
-        const tabName = cell(r("tabname"));
+      const add = (tabName: string, label: string, value: string) => {
+        if (!label || !value) return;
         let tab = tabs.find((t) => t.tabName === tabName);
         if (!tab) tabs.push((tab = { tabName, rows: [] }));
         tab.rows.push({ label, value });
+      };
+      for (const r of specs!.filter(forProduct(w))) {
+        for (const l of lines(r("specs") ?? r("specstablabelvalue"))) {
+          const [tabName, label, ...rest] = l.split("|").map((x) => x.trim());
+          add(tabName, label, rest.join(" | "));
+        }
+        add(cell(r("tabname")), cell(r("label")), cell(r("value")));
       }
       return tabs;
     };
