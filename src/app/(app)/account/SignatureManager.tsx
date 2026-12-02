@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { uploadToStorage } from "@/components/upload";
 import { addSignature, deleteSignature, setDefaultSignature } from "./signature-actions";
+import { EmptyState } from "@/components/EmptyState";
 
 export type SignatureItem = { id: string; name: string; url?: string; isDefault: boolean };
 
@@ -42,7 +43,7 @@ export function SignatureManager({
 
   return (
     <div className="flex flex-col gap-3">
-      {items.length === 0 && <p className="text-muted">{labels.empty}</p>}
+      {items.length === 0 && <EmptyState text={labels.empty} icon="✍️" compact />}
       <ul className="flex flex-col gap-2">
         {items.map((s) => (
           <li key={s.id} className="flex flex-wrap items-center gap-3 rounded border border-[#cfc9dc] bg-white p-2">

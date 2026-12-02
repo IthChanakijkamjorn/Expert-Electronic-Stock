@@ -9,6 +9,7 @@ import { FileUploader } from "@/components/FileUploader";
 import { ShareButton } from "@/components/ShareButton";
 import { setBrandLogo } from "../../image-actions";
 import { addBrandFile, deleteBrandFile } from "../../catalog-actions";
+import { EmptyState } from "@/components/EmptyState";
 
 const icon = (n: string) => {
   const e = n.split(".").pop()?.toLowerCase() ?? "";
@@ -121,7 +122,7 @@ export default async function BrandPage({
               </ul>
             </div>
           ) : (
-            <p className="text-sm text-muted">{t.noCatalogs}</p>
+            <EmptyState text={t.noCatalogs} icon="📘" compact />
           )}
         </div>
       ) : null}
@@ -170,7 +171,7 @@ export default async function BrandPage({
           ))}
         </div>
       ) : (
-        <p className="text-muted">{t.noProducts}</p>
+        <EmptyState text={t.noProducts} icon="📦" />
       )}
     </section>
   );

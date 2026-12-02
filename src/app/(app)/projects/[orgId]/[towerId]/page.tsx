@@ -6,6 +6,7 @@ import { getRole } from "@/lib/role";
 import { signedUrls } from "@/lib/storage";
 import { ImageField } from "@/components/ImageField";
 import { createProject } from "../../actions";
+import { EmptyState } from "@/components/EmptyState";
 
 export default async function TowerPage({
   params,
@@ -76,7 +77,7 @@ export default async function TowerPage({
           </div>
         ))
       ) : (
-        <p className="text-muted">{t.noItems}</p>
+        <EmptyState text={t.noItems} icon="🏗️" />
       )}
       </div>
       {canManage && (

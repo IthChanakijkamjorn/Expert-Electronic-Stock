@@ -5,6 +5,7 @@ import { invoiceTotals } from "@/lib/taxInvoice";
 import { RequesterFilter, byRequester } from "@/components/RequesterFilter";
 import { DraftList } from "@/components/DraftList";
 import type { QuoteLine } from "@/lib/quotation";
+import { EmptyState } from "@/components/EmptyState";
 
 export default async function InvoicesPage({ searchParams }: { searchParams: Promise<{ r?: string }> }) {
   const { r: sel = "" } = await searchParams;
@@ -60,7 +61,7 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
             </tbody>
           </table>
         ) : (
-          <p className="text-muted">{t.noItems}</p>
+          <EmptyState text={t.noItems} icon="🧾" action={{ href: "/invoices/new", label: t.newTaxInvoice }} />
         )}
       </div>
     </section>

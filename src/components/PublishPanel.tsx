@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { publishProject, unpublishProject } from "@/app/(app)/projects/publish";
+import { toast } from "./Toast";
 
 type Labels = { title: string; help: string; location: string; publish: string; unpublish: string; busy: string; done: string; removed: string; failed: string };
 
@@ -17,6 +18,7 @@ export function PublishPanel({ projectId, photos, labels }: { projectId: string;
     setMsg(labels.busy);
     const r = await fn();
     setMsg(r.ok ? ok : `${labels.failed}: ${r.error ?? ""}`);
+    toast(r.ok ? "done" : "failed", r.ok ? ok : labels.failed);
     setBusy(false);
   };
 

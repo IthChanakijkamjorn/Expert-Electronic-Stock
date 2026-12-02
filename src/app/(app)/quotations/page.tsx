@@ -5,6 +5,7 @@ import { getDictionary } from "@/lib/i18n";
 import { getRole } from "@/lib/role";
 import { RequesterFilter, byRequester } from "@/components/RequesterFilter";
 import { DraftList } from "@/components/DraftList";
+import { EmptyState } from "@/components/EmptyState";
 
 export default async function QuotationsPage({ searchParams }: { searchParams: Promise<{ r?: string }> }) {
   const { r: sel = "" } = await searchParams;
@@ -47,7 +48,7 @@ export default async function QuotationsPage({ searchParams }: { searchParams: P
             </tbody>
           </table>
         ) : (
-          <p className="text-muted">{t.noItems}</p>
+          <EmptyState text={t.noItems} icon="🧾" action={{ href: "/quotations/new", label: t.newQuotation }} />
         )}
       </div>
     </section>

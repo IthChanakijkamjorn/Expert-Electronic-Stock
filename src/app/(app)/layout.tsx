@@ -6,6 +6,8 @@ import { getDictionary } from "@/lib/i18n";
 import { LangSwitch } from "@/lib/i18n/LangSwitch";
 import { getRole } from "@/lib/role";
 import IdleLogout from "@/components/IdleLogout";
+import { MobileNav, type NavItem } from "@/components/MobileNav";
+import { Toaster } from "@/components/Toast";
 import { signOut } from "../login/actions";
 
 export default async function AppLayout({
@@ -21,7 +23,6 @@ export default async function AppLayout({
   const [role, { data: aalOk }] = await Promise.all([getRole(), supabase.rpc("aal_ok")]);
   if (aalOk === false) redirect("/login/mfa");
   const manager = role === "admin" || role === "manager";
-  type NavItem = { href: string; label: string; children?: { href: string; label: string }[] };
   const nav: NavItem[] = [
     { href: "/", label: t.dashboard },
     {
@@ -61,15 +62,24 @@ export default async function AppLayout({
   return (
     <div className="flex flex-1 flex-col">
       <header className="sticky top-0 z-40 print:hidden bg-navy text-white shadow-[0_12px_30px_rgba(0,0,0,0.28)]">
-        <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 lg:flex-nowrap lg:gap-5">
-          <Link href="/" className="flex shrink-0 items-center gap-3">
+        <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-x-3 px-4 py-2 lg:flex-nowrap lg:gap-5 lg:py-3">
+          <Link href="/" className="flex min-w-0 flex-1 items-center gap-3 lg:flex-none lg:shrink-0">
             <Image src="/logo.png" alt="" width={36} height={36} priority />
-            <span className="font-serif text-base font-semibold lg:text-[15px] xl:text-lg">
+            <span className="truncate font-serif text-sm font-semibold sm:text-base lg:text-[15px] xl:text-lg">
               Expert Electronic &amp; Communication
             </span>
           </Link>
-          <div className="contents lg:flex lg:items-center lg:gap-6">
-          <nav className="order-last flex w-full flex-wrap gap-x-6 gap-y-1 text-[13px] font-semibold tracking-[0.03em] lg:order-none lg:w-auto lg:flex-nowrap lg:whitespace-nowrap lg:gap-x-6">
+          <div className="contents lg:hidden">
+            <div className="ml-auto shrink-0"><LangSwitch current={lang} /></div>
+            <MobileNav items={nav} menuLabel={t.ui.menu}>
+              <Link href="/account" className="text-sm font-semibold text-white/80 hover:text-white">{t.account}</Link>
+              <form action={signOut} className="ml-auto">
+                <button className="text-sm font-semibold text-white/80 hover:text-white">{t.logout}</button>
+              </form>
+            </MobileNav>
+          </div>
+          <div className="hidden lg:flex lg:items-center lg:gap-6">
+          <nav className="flex flex-nowrap gap-x-6 whitespace-nowrap text-[13px] font-semibold tracking-[0.03em]">
             {nav.map((n) => (
               <div key={n.label} className="group relative">
                 <Link href={n.href} className="nav-link">
@@ -103,7 +113,8 @@ export default async function AppLayout({
         </div>
       </header>
       <IdleLogout />
-      <main className="mx-auto w-full max-w-6xl flex-1 p-4 py-8">{children}</main>
+      <Toaster labels={t.ui} />
+      <main className="mx-auto w-full max-w-6xl flex-1 px-3 py-5 sm:p-4 sm:py-8">{children}</main>
     </div>
   );
 }

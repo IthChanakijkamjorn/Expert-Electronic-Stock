@@ -2,6 +2,7 @@
 
 import { useActionState, useState, useTransition } from "react";
 import { createUser, resetPassword, setDisabled, setRole } from "./actions";
+import { toast } from "@/components/Toast";
 
 type L = Record<string, string>;
 
@@ -35,7 +36,7 @@ export function UserRow({
   const [msg, setMsg] = useState("");
   const run = (fn: () => Promise<void>) =>
     start(async () => {
-      try { setMsg(""); await fn(); setMsg("✓"); } catch { setMsg(l.saveFailed); }
+      try { setMsg(""); await fn(); setMsg("✓"); toast("saved"); } catch { setMsg(l.saveFailed); toast("failed", l.saveFailed); }
     });
   return (
     <li className="flex flex-wrap items-center gap-3 py-3">

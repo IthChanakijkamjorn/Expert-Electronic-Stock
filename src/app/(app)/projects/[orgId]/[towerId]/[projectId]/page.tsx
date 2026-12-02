@@ -12,6 +12,7 @@ import { DeleteButton } from "@/components/DeleteButton";
 import { RenameForm } from "@/components/RenameForm";
 import { SlotName } from "@/components/SlotName";
 import { addProjectComparisonFile, saveComparisonSlotName, addProjectTypedFile, addProjectPhoto, deleteProject, deleteProjectFile, deleteProjectPhoto, renameProject, setProjectCover } from "../../../actions";
+import { EmptyState } from "@/components/EmptyState";
 
 const formatSize = (n: number | null) =>
   n == null ? "" : n > 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.ceil(n / 1024)} KB`;
@@ -201,7 +202,7 @@ export default async function ProjectPage({
             ))}
           </div>
         ) : (
-          <p className="text-muted">{t.noPhotos}</p>
+          <EmptyState text={t.noPhotos} icon="📷" />
         )}
         {canManage && !!photos?.length && (
           <PublishPanel
@@ -228,7 +229,7 @@ export default async function ProjectPage({
                   failedText={t.uploadFailed}
                   ghost
                 />
-                {list.length ? fileList(list) : <p className="text-sm text-muted">{t.noFiles}</p>}
+                {list.length ? fileList(list) : <EmptyState text={t.noFiles} icon="📄" compact />}
               </div>
             );
           })}
@@ -259,7 +260,7 @@ export default async function ProjectPage({
                   failedText={t.uploadFailed}
                   ghost
                 />
-                {list.length ? fileList(list) : <p className="text-sm text-muted">{t.noFiles}</p>}
+                {list.length ? fileList(list) : <EmptyState text={t.noFiles} icon="📄" compact />}
               </div>
             );
           })}
@@ -316,7 +317,7 @@ export default async function ProjectPage({
             )}
           </div>
         ) : (
-          <p className="text-muted">{t.noItems}</p>
+          <EmptyState text={t.noItems} icon="📦" compact />
         )}
         {canManage && (
           <>

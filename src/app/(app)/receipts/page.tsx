@@ -6,6 +6,7 @@ import { getRole } from "@/lib/role";
 import { RequesterFilter, byRequester } from "@/components/RequesterFilter";
 import { DraftList } from "@/components/DraftList";
 import { money } from "@/lib/quotation";
+import { EmptyState } from "@/components/EmptyState";
 
 export default async function ReceiptsPage({ searchParams }: { searchParams: Promise<{ r?: string }> }) {
   const { r: sel = "" } = await searchParams;
@@ -44,7 +45,7 @@ export default async function ReceiptsPage({ searchParams }: { searchParams: Pro
             </tbody>
           </table>
         ) : (
-          <p className="text-muted">{t.noItems}</p>
+          <EmptyState text={t.noItems} icon="🧾" action={{ href: "/receipts/new", label: t.newReceipt }} />
         )}
       </div>
     </section>

@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { createPortal } from "react-dom";
+import { toast } from "./Toast";
 
 export type DeleteLabels = {
   delete: string;
@@ -37,13 +38,13 @@ export function DeleteButton({
       </button>
       {open && createPortal(
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          className="modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[2px]"
           role="alertdialog"
           aria-modal="true"
           onClick={() => !pending && setOpen(false)}
         >
           <div
-            className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl"
+            className="modal-panel w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-red-100 text-2xl">⚠️</div>
@@ -59,7 +60,17 @@ export function DeleteButton({
                 type="button"
                 disabled={pending}
                 onClick={() => start(async () => {
-                  await action();
+                  try {
+                    await action();
+                    toast("deleted");
+                  } catch (e) {
+                    // redirect() after a delete is a navigation, not a failure.
+                    if ((e as { digest?: string })?.digest?.startsWith("NEXT_REDIRECT")) {
+                      toast("deleted");
+                      throw e;
+                    }
+                    toast("failed");
+                  }
                   setOpen(false);
                 })}
                 className="inline-flex items-center justify-center rounded-full bg-red-600 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.2em] text-white transition hover:bg-red-700 disabled:opacity-50"

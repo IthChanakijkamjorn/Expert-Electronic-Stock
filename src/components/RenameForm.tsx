@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
+import { toast } from "./Toast";
 
 export function RenameForm({
   initial,
@@ -43,9 +44,11 @@ export function RenameForm({
           try {
             await action(name);
             setOpen(false);
+            toast("saved");
             router.refresh();
           } catch {
             setFailed(true);
+            toast("failed", labels.failed);
           }
         });
       }}

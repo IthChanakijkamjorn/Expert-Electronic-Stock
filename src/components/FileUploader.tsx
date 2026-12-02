@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { uploadToStorage } from "./upload";
+import { toast } from "./Toast";
 
 export function FileUploader({
   prefix,
@@ -33,9 +34,11 @@ export function FileUploader({
         await record(path, file.name, file.size);
       }
       setStatus("idle");
+      toast("uploaded");
       router.refresh();
     } catch {
       setStatus("failed");
+      toast("failed", failedText);
     }
   }
 

@@ -5,6 +5,8 @@ import { useState } from "react";
 import { EntityCard } from "./EntityCard";
 import { RenameForm } from "./RenameForm";
 import { DeleteButton, type DeleteLabels } from "./DeleteButton";
+import { EmptyState } from "./EmptyState";
+import { toast } from "./Toast";
 
 export type GridItem = { id: string; href: string; title: string; subtitle?: string; imageUrl?: string };
 
@@ -60,9 +62,11 @@ export function EditableGrid({
     try {
       setSaveFailed(false);
       await reorder(shown);
+      toast("saved");
       router.refresh();
     } catch {
       setSaveFailed(true);
+      toast("failed", labels.failed);
       setOrder(null);
     }
   }
@@ -83,7 +87,7 @@ export function EditableGrid({
       </div>
       {saveFailed && <p className="text-sm text-red-600">{labels.failed}</p>}
       {items.length ? (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="stagger grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {shown.map((id) => {
             const it = byId.get(id)!;
             return (
@@ -124,7 +128,7 @@ export function EditableGrid({
           })}
         </div>
       ) : (
-        <p className="text-muted">{empty}</p>
+        <EmptyState text={empty} icon="🏗️" />
       )}
     </div>
   );
