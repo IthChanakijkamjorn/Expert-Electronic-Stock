@@ -14,6 +14,7 @@ import { setProductImage } from "../image-actions";
 import { setPrices } from "../price-actions";
 import { saveWebsiteSettings } from "../website-actions";
 import { addProductFile, deleteProduct, deleteProductFile, updateProductDetails } from "../file-actions";
+import { EmptyState } from "@/components/EmptyState";
 
 const formatSize = (n: number | null) =>
   n == null ? "" : n > 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.ceil(n / 1024)} KB`;
@@ -226,7 +227,7 @@ export default async function ProductFilesPage({
           </ul>
         </div>
       ) : (
-        <p className="text-muted">{t.noFiles}</p>
+        <EmptyState text={t.noFiles} icon="📄" compact />
       )}
       {!!shares?.length && (
         <>

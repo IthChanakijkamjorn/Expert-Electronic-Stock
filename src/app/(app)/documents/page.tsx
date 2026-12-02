@@ -6,6 +6,7 @@ import { signedUrls } from "@/lib/storage";
 import { FileUploader } from "@/components/FileUploader";
 import { ShareButton } from "@/components/ShareButton";
 import { addDocumentFile, deleteDocumentFile } from "./actions";
+import { EmptyState } from "@/components/EmptyState";
 
 export default async function DocumentsPage() {
   const { lang, t } = await getDictionary();
@@ -66,7 +67,7 @@ export default async function DocumentsPage() {
             ))}
           </ul>
         ) : (
-          <p className="text-sm text-muted">{t.noFiles}</p>
+          <EmptyState text={t.noFiles} icon="📄" compact />
         )}
       </div>
     );

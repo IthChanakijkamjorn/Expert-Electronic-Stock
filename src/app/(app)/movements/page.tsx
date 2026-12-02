@@ -2,6 +2,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { getDictionary } from "@/lib/i18n";
 import { MovementForm } from "./MovementForm";
+import { EmptyState } from "@/components/EmptyState";
 
 const PAGE_SIZE = 20;
 
@@ -109,8 +110,8 @@ export default async function MovementsPage({
                 </tr>
               </thead>
               <tbody>
-                {(movements ?? []).map((m, i) => (
-                  <tr key={m.id} className="row-in border-b border-zinc-100" style={{ "--r": i } as React.CSSProperties}>
+                {(movements ?? []).map((m) => (
+                  <tr key={m.id} className="border-b border-zinc-100">
                     <td className="py-2 pr-3 whitespace-nowrap">
                       {new Date(m.created_at).toLocaleString(lang === "th" ? "th-TH" : "en-GB", { timeZone: "Asia/Bangkok" })}
                     </td>
@@ -124,7 +125,7 @@ export default async function MovementsPage({
                   </tr>
                 ))}
                 {(movements ?? []).length === 0 && (
-                  <tr><td colSpan={7} className="py-4 text-center text-muted">{t.noMatches}</td></tr>
+                  <tr><td colSpan={7} className="py-2"><EmptyState text={t.noMatches} icon="🔍" compact /></td></tr>
                 )}
               </tbody>
             </table>

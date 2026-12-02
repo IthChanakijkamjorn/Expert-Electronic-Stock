@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { createShare } from "@/app/(app)/products/file-actions";
+import { toast } from "./Toast";
 
 export function ShareButton({
   path,
@@ -24,8 +25,10 @@ export function ShareButton({
       try {
         const token = await createShare(path, fileName, days);
         setUrl(`${window.location.origin}/s/${token}`);
+        toast("done");
       } catch {
         setState("failed");
+        toast("failed", labels.failed);
       }
     });
   }
@@ -53,7 +56,15 @@ export function ShareButton({
           <button
             type="button"
             className="font-semibold text-navy underline"
-            onClick={() => navigator.clipboard.writeText(url).then(() => setState("copied"))}
+            onClick={() =>
+              navigator.clipboard.writeText(url).then(
+                () => {
+                  setState("copied");
+                  toast("copied", labels.copied);
+                },
+                () => toast("failed"),
+              )
+            }
           >
             {state === "copied" ? labels.copied : labels.copy}
           </button>

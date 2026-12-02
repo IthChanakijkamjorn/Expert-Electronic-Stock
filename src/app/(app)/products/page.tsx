@@ -5,6 +5,7 @@ import { getRole } from "@/lib/role";
 import { BrandLogo } from "@/components/BrandLogo";
 import { signedUrls } from "@/lib/storage";
 import { ActiveShares } from "@/components/ActiveShares";
+import { EmptyState } from "@/components/EmptyState";
 
 export const NO_BRAND = "_";
 
@@ -92,7 +93,7 @@ export default async function ProductsPage({
             </table>
           </div>
         ) : (
-          <p className="text-muted">{t.noProducts}</p>
+          <EmptyState text={t.noProducts} icon="🔍" />
         )
       ) : sorted.length ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -112,7 +113,7 @@ export default async function ProductsPage({
           ))}
         </div>
       ) : (
-        <p className="text-muted">{t.noProducts}</p>
+        <EmptyState text={t.noProducts} icon="📦" />
       )}
 
       {!term && (
@@ -123,7 +124,7 @@ export default async function ProductsPage({
               <ActiveShares shares={shares} locale={lang === "th" ? "th-TH" : "en-GB"} labels={{ copy: t.copy, copied: t.copied, revoke: t.revoke, expires: t.expires }} />
             </div>
           ) : (
-            <p className="text-muted">{t.noLinks}</p>
+            <EmptyState text={t.noLinks} icon="🔗" compact />
           )}
         </div>
       )}

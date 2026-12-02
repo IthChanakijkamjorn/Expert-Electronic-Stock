@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { uploadToStorage } from "./upload";
+import { toast } from "./Toast";
 
 export function ImageField({
   label,
@@ -24,8 +25,10 @@ export function ImageField({
     try {
       setPath(await uploadToStorage("covers", file));
       setStatus("idle");
+      toast("uploaded");
     } catch {
       setStatus("failed");
+      toast("failed", failedText);
     }
     ref.current?.setCustomValidity("");
   }

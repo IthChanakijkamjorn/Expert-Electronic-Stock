@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getDictionary } from "@/lib/i18n";
 import { getRole } from "@/lib/role";
+import { EmptyState } from "@/components/EmptyState";
 
 export default async function GoodsReceiptsPage() {
   const { lang, t } = await getDictionary();
@@ -52,7 +53,7 @@ export default async function GoodsReceiptsPage() {
             </tbody>
           </table>
         ) : (
-          <p className="text-muted">{t.noItems}</p>
+          <EmptyState text={t.noItems} icon="📦" action={{ href: "/goods-receipts/new", label: t.newGoodsReceipt }} />
         )}
       </div>
     </section>

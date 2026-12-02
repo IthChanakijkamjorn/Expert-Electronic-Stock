@@ -403,6 +403,15 @@ const th = {
     cad: "รูปเป็น CAD",
     cadDesc: "แปลงรูปถ่ายแบบเป็นไฟล์ CAD",
   },
+  ui: {
+    menu: "เมนู",
+    saved: "บันทึกแล้ว",
+    uploaded: "อัปโหลดเรียบร้อย",
+    deleted: "ลบแล้ว",
+    copied: "คัดลอกแล้ว",
+    done: "เรียบร้อย",
+    failed: "เกิดข้อผิดพลาด ลองอีกครั้ง",
+  },
   mv: {
     inTab: "รับเข้า",
     outTab: "จ่ายออก",
@@ -829,6 +838,15 @@ const en: Dictionary = {
     floorPlansDesc: "Floor plans and device locations",
     cad: "Photo to CAD",
     cadDesc: "Turn drawing photos into CAD files",
+  },
+  ui: {
+    menu: "Menu",
+    saved: "Saved",
+    uploaded: "Upload complete",
+    deleted: "Deleted",
+    copied: "Copied",
+    done: "Done",
+    failed: "Something went wrong, please try again",
   },
   mv: {
     inTab: "Stock in",

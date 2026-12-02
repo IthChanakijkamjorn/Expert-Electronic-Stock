@@ -2,6 +2,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { getDictionary } from "@/lib/i18n";
 import { getRole } from "@/lib/role";
+import { EmptyState } from "@/components/EmptyState";
 
 export default async function PlansPage() {
   const { lang, t } = await getDictionary();
@@ -32,7 +33,7 @@ export default async function PlansPage() {
             </tbody>
           </table>
         ) : (
-          <p className="text-muted">{t.noItems}</p>
+          <EmptyState text={t.noItems} icon="📐" />
         )}
       </div>
     </section>

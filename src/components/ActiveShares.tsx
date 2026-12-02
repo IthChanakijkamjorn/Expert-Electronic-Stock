@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { revokeShare } from "@/app/(app)/products/file-actions";
+import { toast } from "./Toast";
 
 export type ShareRow = { id: string; token: string; file_name: string; expires_at: string };
 
@@ -29,7 +30,7 @@ export function ActiveShares({
             <button
               type="button"
               className="font-semibold text-navy underline"
-              onClick={() => navigator.clipboard.writeText(url).then(() => setCopied(s.id))}
+              onClick={() => navigator.clipboard.writeText(url).then(() => { setCopied(s.id); toast("copied", labels.copied); }, () => toast("failed"))}
             >
               {copied === s.id ? labels.copied : labels.copy}
             </button>
