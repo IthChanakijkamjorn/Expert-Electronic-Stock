@@ -56,24 +56,20 @@ export async function productsXlsx(rows: ProductSheetRow[]) {
     ws.getCell(r, websiteCol).dataValidation = { type: "list", allowBlank: true, formulae: ['"TRUE,FALSE"'] };
 
   // Every product gets a row (Brand, Model, ProductName copied from Products) so only the text has to be typed.
+  // One row per product. Several bullets / specs sit in one cell, one per line (Alt+Enter in Excel).
   const g = wb.addWorksheet("At-a-glance");
-  g.columns = [{ header: "Brand", width: 12 }, { header: "Model", width: 16 }, { header: "ProductName", width: 40 }, { header: "Bullets", width: 80 }];
-  for (const p of rows) {
-    const id = [p.brand, p.model, p.name || p.model];
-    if (p.atAGlance?.length) for (const b of p.atAGlance) g.addRow([...id, b]);
-    else g.addRow(id);
-  }
+  g.columns = [{ header: "Brand", width: 12 }, { header: "Model", width: 16 }, { header: "ProductName", width: 40 }, { header: "Bullets", width: 100 }];
+  for (const p of rows) g.addRow([p.brand, p.model, p.name || p.model, (p.atAGlance ?? []).join("\n") || null]);
   header(g);
 
   const s = wb.addWorksheet("Specifications");
-  s.columns = [{ header: "Brand", width: 12 }, { header: "Model", width: 16 }, { header: "ProductName", width: 40 }, { header: "tabName", width: 20 }, { header: "Label", width: 30 }, { header: "Value", width: 40 }];
+  s.columns = [{ header: "Brand", width: 12 }, { header: "Model", width: 16 }, { header: "ProductName", width: 40 }, { header: "Specs (Tab | Label | Value)", width: 100 }];
   for (const p of rows) {
-    const id = [p.brand, p.model, p.name || p.model];
-    const lines = (p.specifications ?? []).flatMap((tab) => tab.rows.map((r) => [tab.tabName, r.label, r.value]));
-    if (lines.length) for (const l of lines) s.addRow([...id, ...l]);
-    else s.addRow(id);
+    const lines = (p.specifications ?? []).flatMap((tab) => tab.rows.map((r) => `${tab.tabName} | ${r.label} | ${r.value}`));
+    s.addRow([p.brand, p.model, p.name || p.model, lines.join("\n") || null]);
   }
   header(s);
+  for (const sheet of [g, s]) sheet.getColumn(4).alignment = { wrapText: true, vertical: "top" };
 
   const h = wb.addWorksheet("How to use");
   h.columns = [{ header: "Column (Products sheet)", width: 18 }, { header: "What to put", width: 120 }];
@@ -81,7 +77,8 @@ export async function productsXlsx(rows: ProductSheetRow[]) {
   h.addRow([]);
   h.addRow(["Steps", "1) Save as <BRAND>_products.xlsx in studio/import/ (names starting with _ are skipped). 2) Put photos in import/images/<Brand>/ and PDFs in import/datasheets/<Brand>/. 3) Push to GitHub. 4) Back office → Products → Import → นำเข้าจาก GitHub (or skip 3 and use อัปโหลดไฟล์ Excel). Stock app and website are both updated."]);
   h.addRow(["Re-import", "Safe to run again any time. Products are matched by Brand + Model, never duplicated. Unchanged products are not re-sent to the website. A product with no rows in At-a-glance / Specifications keeps its current ones."]);
-  h.addRow(["At-a-glance / Specifications", "Each product already has a row with Brand, Model and ProductName filled in. Add one Bullet per row, or one Tab/Label/Value per row (repeat Brand and Model on extra rows). Products are matched by Brand + Model. Older files without Brand/Model columns are matched by ProductName (the Name, or the Model when Name is empty)."]);
+  h.addRow(["At-a-glance", "One row per product. Put each bullet on its own line inside the Bullets cell (Alt+Enter in Excel). Products are matched by Brand + Model."]);
+  h.addRow(["Specifications", "One row per product. One spec per line in the Specs cell, written as Tab | Label | Value, e.g. Specifications | Memory | 8GB. Lines with the same Tab are grouped. If a Value contains |, that is fine: only the first two | separate the parts."]);
   h.addRow(["Export", "Products → ดาวน์โหลด Excel gives this same layout with every product, so you can edit it and import it back."]);
   header(h);
 
