@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { getRole } from "@/lib/role";
-import { syncProductToWebsite, type WebsiteResult } from "@/lib/website";
+import { syncAllBrandsQuietly, syncProductToWebsite, type WebsiteResult } from "@/lib/website";
 
 async function guard() {
   const role = await getRole();
@@ -41,6 +41,8 @@ export async function triggerWebsiteDeploy(): Promise<{ ok: boolean; error?: str
   await guard();
   const url = process.env.WEBSITE_DEPLOY_HOOK_URL;
   if (!url) return { ok: false, error: "WEBSITE_DEPLOY_HOOK_URL is not set" };
+  // Logos uploaded before they were published to the website are picked up here.
+  await syncAllBrandsQuietly(await createClient());
   try {
     const res = await fetch(url, { method: "POST" });
     return res.ok ? { ok: true } : { ok: false, error: `deploy hook ${res.status}` };

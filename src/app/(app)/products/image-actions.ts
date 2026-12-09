@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { syncQuietly } from "@/lib/website";
+import { syncBrandToWebsite, syncQuietly } from "@/lib/website";
 
 export async function setProductImage(productId: string, path: string) {
   if (!path.startsWith(`images/products/${productId}/`)) throw new Error("bad path");
@@ -22,5 +22,10 @@ export async function setBrandLogo(brand: string, path: string) {
   const { error } = await supabase.from("brands").upsert({ name: brand, logo_path: path });
   if (error) throw new Error(error.message);
   if (old?.logo_path) await supabase.storage.from("files").remove([old.logo_path]);
+  try {
+    await syncBrandToWebsite(supabase, brand);
+  } catch (e) {
+    console.error("website brand sync failed", brand, e);
+  }
   revalidatePath("/products", "layout");
 }
