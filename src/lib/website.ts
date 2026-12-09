@@ -158,15 +158,19 @@ export async function syncBrandToWebsite(supabase: Supabase, name: string): Prom
   return "published";
 }
 
-export async function syncAllBrandsQuietly(supabase: Supabase) {
+export async function syncAllBrands(supabase: Supabase) {
   const { data } = await supabase.from("brands").select("name").not("logo_path", "is", null);
+  const out = { published: 0, unchanged: 0, failed: [] as string[] };
   for (const { name } of data ?? []) {
     try {
-      await syncBrandToWebsite(supabase, name);
+      if ((await syncBrandToWebsite(supabase, name)) === "published") out.published++;
+      else out.unchanged++;
     } catch (e) {
       console.error("website brand sync failed", name, e);
+      out.failed.push(name);
     }
   }
+  return out;
 }
 
 // At-a-glance and specifications as they are on the website, by Sanity document id. Used to fill the export for

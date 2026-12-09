@@ -6,6 +6,7 @@ import { BrandLogo } from "@/components/BrandLogo";
 import { signedUrls } from "@/lib/storage";
 import { ActiveShares } from "@/components/ActiveShares";
 import { EmptyState } from "@/components/EmptyState";
+import { PublishLogosButton } from "@/components/PublishLogosButton";
 
 export const NO_BRAND = "_";
 
@@ -56,6 +57,7 @@ export default async function ProductsPage({
         {(role === "admin" || role === "manager") && (
           <span className="flex gap-2">
             <a href="/export/products" className="btn-ghost">⬇ {t.exportExcel}</a>
+            <PublishLogosButton labels={{ button: t.publishLogos, busy: t.publishLogosBusy, done: t.publishLogosDone, failed: t.publishLogosFailed }} />
             <Link href="/products/import" className="btn-ghost">⬆ {t.importProducts}</Link>
             <Link href="/products/new" className="btn">{t.addProduct}</Link>
           </span>
