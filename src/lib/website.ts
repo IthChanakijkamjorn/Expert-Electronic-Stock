@@ -93,9 +93,9 @@ export async function syncProductToWebsite(supabase: Supabase, productId: string
 
   const fields: Record<string, unknown> = { name: p.name };
   if (p.brand) fields.brand = p.brand;
-  // The website routes use lowercase category slugs.
-  if (p.category) fields.mainCategory = p.category.trim().toLowerCase();
-  if (p.sub_category) fields.subCategory = p.sub_category.trim().toLowerCase();
+  // The website routes use category slugs, e.g. "PA Amplifier" -> "pa-amplifier".
+  if (p.category?.trim()) fields.mainCategory = slugify(p.category);
+  if (p.sub_category?.trim()) fields.subCategory = slugify(p.sub_category);
   if (p.description != null) fields.description = p.description;
   if (p.featured != null) fields.featured = p.featured;
   if (p.at_a_glance != null) fields.atAGlance = p.at_a_glance;
@@ -139,6 +139,33 @@ export async function syncQuietly(supabase: Supabase, productId: string) {
     await syncProductToWebsite(supabase, productId);
   } catch (e) {
     console.error("website sync failed", productId, e);
+  }
+}
+
+/**
+ * Pushes a brand's logo to the website as a "brand" document (id "brand-<slug>").
+ * The source path is kept on the document so an unchanged logo is not uploaded again.
+ */
+export async function syncBrandToWebsite(supabase: Supabase, name: string): Promise<WebsiteResult> {
+  const { data: b, error } = await supabase.from("brands").select("name, logo_path").eq("name", name).maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!b?.logo_path) return "skipped";
+  const id = `brand-${slugify(b.name)}`;
+  const doc = await getDoc(id);
+  if (doc?.logo && doc.logoPath === b.logo_path) return "unchanged";
+  const logo = await uploadAsset(supabase, "images", b.logo_path, fileNameOf(b.logo_path));
+  await mutate([{ createOrReplace: { _id: id, _type: "brand", name: b.name, logo, logoPath: b.logo_path } }]);
+  return "published";
+}
+
+export async function syncAllBrandsQuietly(supabase: Supabase) {
+  const { data } = await supabase.from("brands").select("name").not("logo_path", "is", null);
+  for (const { name } of data ?? []) {
+    try {
+      await syncBrandToWebsite(supabase, name);
+    } catch (e) {
+      console.error("website brand sync failed", name, e);
+    }
   }
 }
 
